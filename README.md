@@ -17,6 +17,7 @@ After the first admin exists you may remove ADMIN_PASS.
 
 ## App / website API
     POST https://<project>.vercel.app/api/verify   Content-Type: application/json
+    (fallback that always reaches the function: POST https://<project>.vercel.app/api?r=verify)
     { "key": "REAL-XXXX-XXXX-XXXX", "deviceId": "unique-device-id", "deviceName": "iPhone" }
     -> { "valid": true, "expiresAt": 1799136368213 }  or  { "valid": false, "error": "..." }
 First successful verify binds the key to the device and starts the day countdown.

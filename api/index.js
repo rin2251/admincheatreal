@@ -96,7 +96,11 @@ async function readJson(req) {
 async function route(req, res) {
   if (!process.env.SESSION_SECRET || !(process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL || process.env.REDIS_URL))
     throw new HttpError(503, 'server not configured: set SESSION_SECRET and connect a Redis database (REDIS_URL or Upstash REST)');
-  const url = new URL(req.url, 'http://x'), method = req.method, p = url.pathname;
+  const url = new URL(req.url, 'http://x'), method = req.method;
+  // /api?r=keys/generate always reaches this function (no routing rules needed); /api/keys/generate works when rewrites apply
+  const r = url.searchParams.get('r');
+  if (r !== null && !/^[A-Za-z0-9/_.-]{1,100}$/.test(r)) throw new HttpError(400, 'bad route');
+  const p = r !== null ? '/api/' + r : url.pathname;
   const ip = String(req.headers['x-vercel-forwarded-for'] || req.headers['x-forwarded-for'] || 'unknown').split(',')[0].trim();
   let body = {};
   if (method === 'POST') {

@@ -3,7 +3,7 @@ const $ = (id) => document.getElementById(id);
 let allKeys = [], lastMade = [];
 
 async function call(method, url, body) {
-  const r = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+  const r = await fetch(url.replace(/^\/api\/(.+)$/, '/api?r=$1'), { method, headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
   const data = await r.json().catch(() => ({}));
   if (r.status === 401 && url !== '/api/login') { showLogin(); throw new Error('session ended, sign in again'); }
   if (!r.ok) throw new Error(data.error || 'request failed (HTTP ' + r.status + ')');
