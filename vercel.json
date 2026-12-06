@@ -1,5 +1,6 @@
 {
   "outputDirectory": "public",
+  "rewrites": [{ "source": "/api/(.*)", "destination": "/api" }],
   "headers": [
     { "source": "/(.*)", "headers": [
       { "key": "X-Frame-Options", "value": "DENY" },

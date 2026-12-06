@@ -1,6 +1,6 @@
 # Key Panel (Vercel)
 
-Serverless key panel: static UI in `public/`, one function in `api/[...path].js`, data in Redis.
+Serverless key panel: static UI in `public/`, one function in `api/index.js`, data in Redis.
 Database: either a `REDIS_URL` (any Redis, e.g. Vercel Redis) or Upstash REST variables (KV_REST_API_URL / KV_REST_API_TOKEN).
 Only dependency: `redis` (used when REDIS_URL is the only database variable).
 

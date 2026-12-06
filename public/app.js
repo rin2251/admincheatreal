@@ -6,7 +6,7 @@ async function call(method, url, body) {
   const r = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
   const data = await r.json().catch(() => ({}));
   if (r.status === 401 && url !== '/api/login') { showLogin(); throw new Error('session ended, sign in again'); }
-  if (!r.ok) throw new Error(data.error || 'request failed');
+  if (!r.ok) throw new Error(data.error || 'request failed (HTTP ' + r.status + ')');
   return data;
 }
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
