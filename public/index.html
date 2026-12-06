@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Key Panel</title>
+<style>
+:root{--bg:#09090b;--panel:#0e0e12;--line:#1c1c22;--tx:#ececf0;--mut:#6b6b76;--ok:#1fd68a;--bad:#ff6b6b;--wh:#ececec}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 "Cascadia Mono",Consolas,ui-monospace,monospace}
+button,input{font:inherit;color:inherit}
+.wrap{max-width:900px;margin:0 auto;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+h1{margin:0;font-size:18px;letter-spacing:.2em}
+.sub{color:var(--mut);font-size:11px}
+.panel{background:var(--panel);border:1px solid var(--line);padding:16px;margin-bottom:16px}
+.panel h2{margin:0 0 12px;font-size:12px;color:var(--mut);font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.stat{background:var(--panel);border:1px solid var(--line);padding:12px}
+.stat b{display:block;font-size:28px}.stat span{color:var(--mut);font-size:11px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+label{display:flex;flex-direction:column;gap:4px;color:var(--mut);font-size:11px}
+input{background:#0b0b0e;border:1px solid var(--line);padding:10px;min-width:0;outline:none}
+input:focus-visible,button:focus-visible{outline:2px solid var(--ok);outline-offset:1px}
+.btn{background:var(--wh);color:#000;border:0;padding:11px 20px;font-weight:700;cursor:pointer}
+.btn.ghost{background:#16161b;color:var(--tx);font-weight:500}
+.lnk{background:none;border:0;color:var(--mut);cursor:pointer;padding:4px 6px;font-size:12px}
+.lnk:hover{color:var(--tx)}.lnk.red{color:var(--bad)}
+table{width:100%;border-collapse:collapse}
+th{color:var(--mut);font-size:11px;font-weight:500;text-align:left;padding:6px}
+td{padding:10px 6px;border-top:1px solid var(--line);vertical-align:top}
+.tbl{overflow-x:auto}
+.state{font-size:11px}.online,.active{color:var(--ok)}.banned,.expired{color:var(--bad)}
+.dim{color:var(--mut);font-size:11px}
+.err{color:var(--bad);min-height:18px;margin:8px 0 0}
+.created{margin-top:12px;white-space:pre-wrap;word-break:break-all}
+#login{max-width:340px;margin:12vh auto 0}
+#login .panel{display:flex;flex-direction:column;gap:12px}
+.hide{display:none!important}
+@media(max-width:560px){.stats{grid-template-columns:1fr 1fr 1fr}.stat b{font-size:22px}}
+</style></head><body>
+<div class="wrap">
+ <section id="login" class="hide">
+  <div class="panel">
+   <h1>KEY PANEL</h1><div class="sub">Sign in with an admin account</div>
+   <label>Username<input id="lu" autocomplete="username"></label>
+   <label>Password<input id="lp" type="password" autocomplete="current-password"></label>
+   <button class="btn" id="lgo">SIGN IN</button>
+   <div class="err" id="lerr"></div>
+  </div>
+ </section>
+ <section id="app" class="hide">
+  <header><div><h1>KEY PANEL</h1><div class="sub" id="who"></div></div><button class="btn ghost" id="out">LOG OUT</button></header>
+  <div class="stats">
+   <div class="stat"><span>Total keys</span><b id="s1">0</b></div>
+   <div class="stat"><span>Active</span><b id="s2">0</b></div>
+   <div class="stat"><span>Online now</span><b id="s3">0</b></div>
+  </div>
+  <div class="panel"><h2>Generate keys</h2>
+   <div class="row">
+    <label>Count<input id="gc" type="number" min="1" max="100" value="1" style="width:80px"></label>
+    <label>Days<input id="gd" type="number" min="1" value="30" style="width:100px"></label>
+    <label style="flex:1;min-width:140px">Note<input id="gn" placeholder="customer / reseller"></label>
+    <button class="btn" id="gen">GENERATE</button>
+   </div>
+   <div class="err" id="gerr"></div>
+   <div class="created" id="made"></div>
+   <button class="btn ghost hide" id="copyall" style="margin-top:10px">COPY ALL</button>
+  </div>
+  <div class="panel"><div class="row" style="justify-content:space-between"><h2>Keys</h2>
+   <div class="row"><input id="q" placeholder="search key / note / device"><button class="btn ghost" id="ref">REFRESH</button></div></div>
+   <div class="tbl"><table><thead><tr><th>Key</th><th>State</th><th>Time left</th><th>Device</th><th>Note</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+  </div>
+  <div class="panel"><h2>Admins</h2>
+   <div class="row">
+    <label>Username<input id="au" autocomplete="off"></label>
+    <label>Password<input id="ap" type="password" autocomplete="new-password"></label>
+    <button class="btn" id="aadd">ADD ADMIN</button>
+   </div>
+   <div class="err" id="aerr"></div>
+   <div class="tbl"><table><tbody id="admins"></tbody></table></div>
+  </div>
+ </section>
+</div>
+<script src="/app.js"></script></body></html>
