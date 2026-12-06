@@ -1,7 +1,8 @@
 # Key Panel (Vercel)
 
-Serverless key panel: static UI in `public/`, one function in `api/[...path].js`, data in Upstash Redis.
-No npm dependencies.
+Serverless key panel: static UI in `public/`, one function in `api/[...path].js`, data in Redis.
+Database: either a `REDIS_URL` (any Redis, e.g. Vercel Redis) or Upstash REST variables (KV_REST_API_URL / KV_REST_API_TOKEN).
+Only dependency: `redis` (used when REDIS_URL is the only database variable).
 
 ## Deploy
 1. Put this folder in a GitHub repo (or use `npx vercel` from a PC) and import it at vercel.com/new. Framework preset: Other.

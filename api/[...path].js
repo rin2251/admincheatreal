@@ -9,14 +9,29 @@ const K = 'kp:keys', A = 'kp:admins';
 
 class HttpError extends Error { constructor(status, msg) { super(msg); this.status = status; } }
 
-// ---------- Upstash Redis over REST (Vercel Marketplace sets these env vars) ----------
+// ---------- Redis: Upstash REST (UPSTASH_REDIS_REST_* / KV_REST_API_*) or any Redis via REDIS_URL ----------
+let tcp = null;
+function tcpClient() {
+  if (!tcp) {
+    const c = require('redis').createClient({ url: process.env.REDIS_URL });
+    c.on('error', (e) => console.error('redis:', e.message));
+    tcp = c.connect().then(() => c).catch((e) => { tcp = null; throw e; });
+  }
+  return tcp;
+}
 async function rd(...cmd) {
   const url = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
   const token = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
-  const r = await fetch(url, { method: 'POST', headers: { Authorization: `Bearer ${token}` }, body: JSON.stringify(cmd) });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok || j.error) throw new Error('database error: ' + (j.error || r.status));
-  return j.result;
+  if (url) {
+    const r = await fetch(url, { method: 'POST', headers: { Authorization: `Bearer ${token}` }, body: JSON.stringify(cmd) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || j.error) throw new Error('database error: ' + (j.error || r.status));
+    return j.result;
+  }
+  for (let attempt = 0; ; attempt++) {
+    try { return await (await tcpClient()).sendCommand(cmd.map(String)); }
+    catch (e) { if (attempt) throw e; tcp = null; } // dead socket after a frozen lambda: reconnect once
+  }
 }
 const hget = async (h, f) => { const v = await rd('HGET', h, f); return v ? JSON.parse(v) : null; };
 const hset = (h, f, o) => rd('HSET', h, f, JSON.stringify(o));
@@ -76,8 +91,8 @@ async function readJson(req) {
 
 // ---------- routes ----------
 async function route(req, res) {
-  if (!process.env.SESSION_SECRET || !(process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL))
-    throw new HttpError(503, 'server not configured: set SESSION_SECRET and connect an Upstash Redis database');
+  if (!process.env.SESSION_SECRET || !(process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL || process.env.REDIS_URL))
+    throw new HttpError(503, 'server not configured: set SESSION_SECRET and connect a Redis database (REDIS_URL or Upstash REST)');
   const url = new URL(req.url, 'http://x'), method = req.method, p = url.pathname;
   const ip = String(req.headers['x-vercel-forwarded-for'] || req.headers['x-forwarded-for'] || 'unknown').split(',')[0].trim();
   let body = {};
